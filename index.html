@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema de busca de vagas de emprego agregando ofertas de múltiplas plataformas">
+    <meta name="theme-color" content="#1a1a2e">
+    <title>VagaHub - Busca Inteligente de Empregos</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Ícones do Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <i class="fas fa-briefcase"></i>
+                <span>VagaHub</span>
+            </div>
+            
+            <div class="navbar-search">
+                <div class="search-container">
+                    <i class="fas fa-search"></i>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        class="search-input" 
+                        placeholder="Buscar vagas, empresas ou tecnologias..."
+                        autocomplete="off">
+                    <button id="clearSearchBtn" class="clear-btn" style="display: none;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="navbar-controls">
+                <button id="favoritesBadge" class="nav-btn favorites-btn" title="Favoritos">
+                    <i class="fas fa-heart"></i>
+                    <span class="badge">0</span>
+                </button>
+                <button id="toggleDarkMode" class="nav-btn" title="Modo escuro">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button id="toggleSidebar" class="nav-btn mobile-menu-btn" title="Menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTAINER PRINCIPAL -->
+    <div class="main-container">
+        <!-- SIDEBAR COM FILTROS -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>Filtros</h3>
+                <button id="closeSidebar" class="close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- BUSCA AVANÇADA -->
+            <div class="filter-section">
+                <h4><i class="fas fa-magnifying-glass"></i> Busca Avançada</h4>
+                <input type="text" id="advancedSearch" class="filter-input" placeholder="Título, empresa...">
+                <input type="text" id="techSearch" class="filter-input" placeholder="Tecnologias">
+                
+                <!-- LOCALIZAÇÃO DETALHADA -->
+                <div class="location-filters">
+                    <h5><i class="fas fa-map-marker-alt"></i> Localização</h5>
+                    <input type="text" id="citySearch" class="filter-input" placeholder="Cidade">
+                    <input type="text" id="stateSearch" class="filter-input" placeholder="Estado">
+                    <input type="text" id="countrySearch" class="filter-input" placeholder="País">
+                </div>
+            </div>
+
+            <!-- TIPO DE VAGA -->
+            <div class="filter-section">
+                <h4><i class="fas fa-briefcase"></i> Tipo de Vaga</h4>
+                <div class="filter-options">
+                    <label class="filter-checkbox">
+                        <input type="checkbox" value="full-time" class="filter" data-type="employment-type">
+                        <span>Full-time</span>
+                    </label>
+                    <label class="filter-checkbox">
+                        <input type="checkbox" value="part-time" class="filter" data-type="employment-type">
+                        <span>Part-time</span>
+                    </label>
+                    <label class="filter-checkbox">
+                        <input type="checkbox" value="contract" class="filter" data-type="employment-type">
+                        <span>Contrato</span>
+                    </label>
+                    <label class="filter-checkbox">
+                        <input type="checkbox" value="internship" class="filter" data-type="employment-type">
+                        <span>Estágio</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- MODALIDADE -->
+            <div class="filter-section">
+                <h4><i class="fas fa-map-location-dot"></i> Modalidade</h4>
+                <div class="filter-options">
+                    <label class="filter-checkbox">
+                        <input type="checkbox" value="remote" class="filter" data-type="modality">
+                        <span>Remoto</span>
+                    </label>
+                    <label class="filter-checkbox">
+                        <input type="checkbox" value="hybrid" class="filter" data-type="modality">
+                        <span>Híbrido</span>
+                    </label>
+                    <label class="filter-checkbox">
+                        <input type="checkbox" value="on-site" class="filter" data-type="modality">
+                        <span>Presencial</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- NÍVEL -->
+            <div class="filter-section">
+                <h4><i class="fas fa-person"></i> Nível</h4>
+                <div class="filter-options">
+                    <label class="filter-checkbox">
+                        <input type="checkbox" value="junior" class="filter" data-type="level">
+                        <span>Júnior</span>
+                    </label>
+                    <label class="filter-checkbox">
+                        <input type="checkbox" value="pleno" class="filter" data-type="level">
+                        <span>Pleno</span>
+                    </label>
+                    <label class="filter-checkbox">
+                        <input type="checkbox" value="senior" class="filter" data-type="level">
+                        <span>Sênior</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- APIS -->
+            <div class="filter-section">
+                <h4><i class="fas fa-plug"></i> APIs</h4>
+                <div class="filter-options">
+                    <label class="filter-checkbox">
+                        <input type="checkbox" value="remoteok" class="filter" data-type="api" checked>
+                        <span>RemoteOK</span>
+                    </label>
+                    <label class="filter-checkbox">
+                        <input type="checkbox" value="remotive" class="filter" data-type="api" checked>
+                        <span>Remotive</span>
+                    </label>
+                    <label class="filter-checkbox">
+                        <input type="checkbox" value="arbeitnow" class="filter" data-type="api" checked>
+                        <span>Arbeitnow</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- ORDENAÇÃO -->
+            <div class="filter-section">
+                <h4><i class="fas fa-sort"></i> Ordenar por</h4>
+                <select id="sortBy" class="filter-select">
+                    <option value="recent">Mais Recentes</option>
+                    <option value="company">Empresa</option>
+                    <option value="title">Título</option>
+                </select>
+            </div>
+
+            <!-- BOTÕES DE AÇÃO -->
+            <div class="filter-actions">
+                <button id="applyFilters" class="btn btn-primary">Aplicar Filtros</button>
+                <button id="clearFilters" class="btn btn-secondary">Limpar</button>
+            </div>
+        </aside>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main class="content">
+            <!-- DASHBOARD -->
+            <section class="dashboard" id="dashboard">
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="dashboard-icon">
+                            <i class="fas fa-briefcase"></i>
+                        </div>
+                        <div class="dashboard-content">
+                            <span class="dashboard-label">Total de Vagas</span>
+                            <span class="dashboard-value" id="totalJobs">0</span>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="dashboard-icon">
+                            <i class="fas fa-globe"></i>
+                        </div>
+                        <div class="dashboard-content">
+                            <span class="dashboard-label">Remoto</span>
+                            <span class="dashboard-value" id="remoteCount">0</span>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="dashboard-icon">
+                            <i class="fas fa-code"></i>
+                        </div>
+                        <div class="dashboard-content">
+                            <span class="dashboard-label">Tech mais procurada</span>
+                            <span class="dashboard-value" id="topTech">--</span>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="dashboard-icon">
+                            <i class="fas fa-list"></i>
+                        </div>
+                        <div class="dashboard-content">
+                            <span class="dashboard-label">Vagas Favoritadas</span>
+                            <span class="dashboard-value" id="favoritesCount">0</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- HEADER DE RESULTADOS -->
+            <div class="results-header">
+                <div class="results-info">
+                    <h2>Vagas Encontradas</h2>
+                    <span class="results-count" id="resultsCount">Carregando...</span>
+                </div>
+                <div class="view-options">
+                    <button id="toggleViewBtn" class="view-toggle-btn" title="Alternar visualização">
+                        <i class="fas fa-th"></i>
+                        <span>Grade</span>
+                    </button>
+                    <label>
+                        <input type="checkbox" id="showStats"> Mostrar Estatísticas
+                    </label>
+                </div>
+            </div>
+
+            <!-- PAGINAÇÃO TOPO -->
+            <div class="pagination-container pagination-top" id="paginationTopContainer" style="display: none;">
+                <button id="prevPageTopBtn" class="pagination-btn" disabled>
+                    <i class="fas fa-chevron-left"></i> Anterior
+                </button>
+                
+                <div class="pagination-info">
+                    <span id="paginationTopInfo">Página 1 de 1</span>
+                </div>
+                
+                <button id="nextPageTopBtn" class="pagination-btn" disabled>
+                    Próximo <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+
+            <!-- ESTATÍSTICAS -->
+            <section class="stats-section" id="statsSection" style="display: none;">
+                <div class="stats-container">
+                    <div class="stat-box">
+                        <h4>Vagas por API</h4>
+                        <div id="apiStats"></div>
+                    </div>
+                    <div class="stat-box">
+                        <h4>Tecnologias Mais Requisitadas</h4>
+                        <div id="techStats"></div>
+                    </div>
+                    <div class="stat-box">
+                        <h4>Modalidades</h4>
+                        <div id="modalityStats"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LOADING STATE -->
+            <div class="loading-container" id="loadingContainer" style="display: none;">
+                <div class="loader"></div>
+                <p>Carregando vagas de todas as plataformas...</p>
+            </div>
+
+            <!-- LISTA DE VAGAS -->
+            <div class="jobs-container" id="jobsContainer">
+                <!-- Cards de vagas serão inseridos aqui -->
+            </div>
+
+            <!-- CONTROLES DE PAGINAÇÃO -->
+            <div class="pagination-container" id="paginationContainer" style="display: none;">
+                <button id="prevPageBtn" class="pagination-btn" disabled>
+                    <i class="fas fa-chevron-left"></i> Anterior
+                </button>
+                
+                <div class="pagination-info">
+                    <span id="paginationInfo">Página 1 de 1</span>
+                </div>
+                
+                <button id="nextPageBtn" class="pagination-btn" disabled>
+                    Próximo <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+
+            <!-- INFINITE SCROLL LOADER -->
+            <div class="infinite-scroll-loader" id="infiniteScrollLoader" style="display: none;">
+                <div class="spinner"></div>
+                <p>Carregando mais vagas...</p>
+            </div>
+
+            <!-- BOX VAZIO -->
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <i class="fas fa-search"></i>
+                <h3>Nenhuma vaga encontrada</h3>
+                <p>Tente ajustar seus filtros ou fazer uma nova busca</p>
+                <button id="resetSearch" class="btn btn-primary">Limpar Filtros</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL DE DETALHES DA VAGA -->
+    <div class="modal" id="jobModal">
+        <div class="modal-content">
+            <button class="modal-close">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <div class="modal-header">
+                <div class="modal-header-content">
+                    <h2 id="modalTitle"></h2>
+                    <p id="modalCompany"></p>
+                </div>
+                <button class="modal-favorite-btn" id="modalFavoriteBtn">
+                    <i class="far fa-heart"></i>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="modal-meta">
+                    <span class="meta-item">
+                        <i class="fas fa-map-pin"></i>
+                        <span id="modalLocation"></span>
+                    </span>
+                    <span class="meta-item">
+                        <i class="fas fa-briefcase"></i>
+                        <span id="modalType"></span>
+                    </span>
+                    <span class="meta-item">
+                        <i class="fas fa-calendar"></i>
+                        <span id="modalDate"></span>
+                    </span>
+                    <span class="meta-item api-badge" id="modalApi"></span>
+                </div>
+
+                <div id="modalTags" class="modal-tags"></div>
+
+                <div class="modal-description" id="modalDescription"></div>
+
+                <div class="modal-salary" id="modalSalary" style="display: none;"></div>
+            </div>
+
+            <div class="modal-footer">
+                <a id="modalApplyBtn" class="btn btn-primary" target="_blank">
+                    Ver Vaga Completa
+                    <i class="fas fa-external-link-alt"></i>
+                </a>
+                <button id="modalShareBtn" class="btn btn-secondary">
+                    <i class="fas fa-share-alt"></i> Compartilhar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOX DE NOTIFICAÇÕES -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- BOTÃO VOLTAR AO TOPO -->
+    <button class="scroll-to-top" id="scrollToTop" title="Voltar ao topo">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>VagaHub</h4>
+                <p>Plataforma inteligente de busca de empregos remotos e presenciais</p>
+            </div>
+            <div class="footer-section">
+                <h4>Fontes de Dados</h4>
+                <ul>
+                    <li><a href="https://remoteok.com" target="_blank">RemoteOK</a></li>
+                    <li><a href="https://remotive.com" target="_blank">Remotive</a></li>
+                    <li><a href="https://arbeitnow.com" target="_blank">Arbeitnow</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Desenvolvido com</h4>
+                <p>❤️ HTML5, CSS3 e JavaScript ES6+</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 VagaHub. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script src="js/utils.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/filters.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
